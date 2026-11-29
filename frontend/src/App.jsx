@@ -1,122 +1,86 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import "./App.css";
+import axios from "axios";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [name, setName] = useState("");
+  const [watts, setWatts] = useState("");
+  const [hours, setHours] = useState("");
+  const [energy, setEnergy] = useState(0);
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+ async function calculateEnergy() {
+  try {
+    console.log("Sending API request");
 
-      <div className="ticks"></div>
+    const response = await axios.post(
+      "http://127.0.0.1:8000/api/calculate",
+      {
+        watts: Number(watts),
+        hours: Number(hours)
+      }
+    );
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+    console.log(response.data);
+    setEnergy(response.data.daily_energy);
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  } catch (error) {
+    console.error(error);
+    alert("Unable to calculate energy");
+  }
 }
 
-export default App
+  return (
+    <div className="dashboard">
+      <h1>⚡ PowerSense AI</h1>
+      <p>Smart Energy Monitoring System</p>
+
+      <div className="stats">
+        <div className="card">
+          <h3>Daily Consumption</h3>
+          <h2>{energy.toFixed(2)} kWh</h2>
+        </div>
+
+        <div className="card">
+          <h3>Monthly Consumption</h3>
+          <h2>{(energy * 30).toFixed(2)} kWh</h2>
+        </div>
+      </div>
+
+      <div className="calculator">
+        <h2>Energy Calculator</h2>
+
+        <label>Appliance Name</label>
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Electric Heater"
+        />
+
+        <label>Power (Watts)</label>
+        <input
+          type="number"
+          value={watts}
+          onChange={(e) => setWatts(e.target.value)}
+        />
+
+        <label>Daily Usage Hours</label>
+        <input
+          type="number"
+          value={hours}
+          onChange={(e) => setHours(e.target.value)}
+        />
+
+        <button onClick={calculateEnergy}>
+          Calculate Energy
+        </button>
+      </div>
+
+      <div className="card">
+        <h3>AI Energy Prediction</h3>
+        <p>Machine Learning integration coming soon.</p>
+      </div>
+    </div>
+  );
+}
+
+export default App;

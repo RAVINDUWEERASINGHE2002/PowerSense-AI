@@ -1,10 +1,39 @@
+# Dependencies & virtual environments
 node_modules/
-dist/
 .venv/
+venv/
+env/
+
+# Build & test artifacts
+dist/
 __pycache__/
+*.py[cod]
 .pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables (keep example templates tracked)
 .env
 .env.*
 !.env.example
-*.log
+!backend/.env.example
+
+# Sensitive keys, credentials, and personal database backups
+*.pem
+*.key
+*.ppk
+id_rsa*
+id_ed25519*
+.aws/
 powersense-backup.sql
+*-backup.sql
+*.sql.gz
+*.dump
+*.bak
+
+# Logs & temporary/OS files
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db

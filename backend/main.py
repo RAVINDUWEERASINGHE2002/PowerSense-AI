@@ -1,21 +1,26 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from database import engine
 from sqlalchemy import text
 from ml_model import predict_energy
 from weather import get_temperature
-from ml_model import predict_energy
-from fastapi import HTTPException
 import requests
 
 
-app = FastAPI()
+app = FastAPI(
+    title="PowerSense AI API",
+    version="1.0.0",
+    description="REST API for electricity consumption calculation, appliance management, and temperature-based energy prediction."
+)
 
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_methods=["*"],
     allow_headers=["*"]
 )

@@ -1,0 +1,85 @@
+
+services:
+
+  mysql:
+    image: mysql:8.4
+    container_name: powersense-mysql
+
+    environment:
+      MYSQL_DATABASE: powersense_db
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+
+    ports:
+      - "127.0.0.1:3307:3306"
+
+    volumes:
+      - powersense-data:/var/lib/mysql
+
+    networks:
+      - powersense-network
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    image: powersense-backend:v1
+    container_name: powersense-backend
+
+    env_file:
+      - ./backend/.env
+
+    environment:
+      DB_HOST: powersense-mysql
+      DB_PORT: "3306"
+
+    ports:
+      - "127.0.0.1:8001:8000"
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    networks:
+      - powersense-network
+
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    image: powersense-frontend:v1
+    container_name: powersense-frontend
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    depends_on:
+      - backend
+
+    networks:
+      - powersense-network
+
+    restart: unless-stopped
+
+volumes:
+  powersense-data:
+    external: true
+    name: powersense-data
+
+networks:
+  powersense-network:
+    external: true
+    name: powersense-network

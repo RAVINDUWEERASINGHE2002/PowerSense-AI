@@ -3,6 +3,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from database import engine
 from sqlalchemy import text
+from ml_model import predict_energy
+from weather import get_temperature
+from ml_model import predict_energy
+from fastapi import HTTPException
+import requests
 
 
 app = FastAPI()
@@ -93,3 +98,49 @@ def get_appliances():
             appliances.append(dict(row))
 
     return appliances
+
+
+class PredictionInput(BaseModel):
+    temperature: float = Field(ge=24, le=35)
+
+
+@app.post("/api/predict")
+def predict(data: PredictionInput):
+
+    result = predict_energy(data.temperature)
+
+    return {
+        "temperature": data.temperature,
+        "predicted_energy": result,
+        "unit": "kWh",
+        "algorithm": "Linear Regression"
+    }
+
+@app.get("/api/predict/live")
+def live_prediction():
+
+    try:
+        temperature = get_temperature()
+
+    except (requests.RequestException, KeyError, ValueError):
+        raise HTTPException(
+            status_code=503,
+            detail="Weather API unavailable"
+        )
+
+    if not 24 <= temperature <= 35:
+        raise HTTPException(
+            status_code=422,
+            detail="Temperature outside model training range"
+        )
+
+    energy = predict_energy(temperature)
+
+    return {
+        "location": "Colombo",
+        "temperature": temperature,
+        "predicted_energy": energy,
+        "unit": "kWh",
+        "algorithm": "Linear Regression",
+        "weather_source": "Open-Meteo"
+    }
